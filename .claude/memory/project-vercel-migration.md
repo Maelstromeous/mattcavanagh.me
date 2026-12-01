@@ -29,4 +29,4 @@ Plan approved 2026-09-03 after a Codex plan review (RETHINK verdict; findings fo
 a redesign, moving DNS, or a different framework, all of which have been ruled out.
 
 **How to apply:** start from the plan's task list, not from re-reading the old PHP. Do not begin
-the front-end migration until the plan is approved. See [[legacy-stack-do-not-install]].
+the front-end migration until the plan is approved. The PHP stack itself is already gone (December 2026); the live site is the static copy in `static/`.

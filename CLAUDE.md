@@ -6,45 +6,27 @@ Guidance for Claude Code when working in this repository.
 
 `mattcavanagh.me`: my personal portfolio site. Public repo, public site, and for many people the
 first thing of mine they see. Two pages: a landing page and a portfolio grid. No user data, no
-forms, no database, no backend logic. It is a static site that happens to be served by PHP.
+forms, no database, no backend logic. It is a static site served by Vercel.
 
-**Status (September 2026):** the PHP/Twig/LESS/Grunt stack is legacy and is being replaced by a
-static Vue 3 + SCSS build deployed to Vercel. The review and plan live in `docs/`:
+**Status (December 2026):** the old PHP/Twig/LESS/Grunt stack, its Docker provisioning and its CI
+have been removed. The live site is a plain static copy of the two pages in `static/`, served by
+Vercel with no build step. A Vue 3 + Tailwind rebuild is still planned; the review and plan live in
+`docs/` (`docs/review-2026-09.md`, `docs/migration-plan.md`) and describe the old stack as it was.
 
-- `docs/review-2026-09.md`: the fact-finding review of the current codebase.
-- `docs/migration-plan.md`: the approved plan for the rebuild, with the task list.
-
-Read those before proposing changes. Do not start the front-end migration until the plan has been
-approved and a task in it has been pulled into progress.
-
-## Current architecture (legacy, to be removed)
+## Current architecture
 
 ```
-site/
-  public/index.php          front controller: container -> router -> emit
-  src/container.php         league/container 2 wiring, inflectors inject config + Twig
-  src/router.php            two GET routes: `/` and `/portfolio`
-  src/Controller/           MainController renders a Twig template per route
-  src/ServiceProvider/      Config (from $_ENV), HttpMessage (zend-diactoros), Template (Twig 1)
-  template/                 Twig: template.twig layout, landing.twig, portfolio/index.twig
-  template/portfolio/index/cards/*.twig   one file per portfolio card (17)
-  public/assets/less/       LESS source, compiled by Grunt to public/assets/css/main.css
-  public/assets/js/         jQuery: tooltips, Bootstrap tabs, Masonry grid, hover-scroll previews, GA
-  public/assets/img/        favicons, tech logos, aws/ logos, portfolio/previews + originals
-provisioning/               Dockerfiles (nginx + php-fpm under runit), Ansible dev helpers, compose
-.github/workflows/          build image -> push to Docker Hub; Watchtower on the host pulls it
+static/
+  index.html, portfolio.html   the two pages, rendered once from the old Twig templates
+  vercel.json                  clean URLs and security headers
+  assets/css/main.css          compiled CSS (no LESS source any more; edit this file directly)
+  assets/js/                   jQuery: tooltips, Bootstrap tabs, Masonry grid, hover-scroll previews
+  assets/vendor/               Bootstrap 3.3.7, Font Awesome 5.12.1, jQuery 3.1.1 (vendored)
+  assets/img/                  favicons, tech logos, aws/ logos, portfolio/previews
 ```
 
-Config comes from three env vars: `ENVIRONMENT`, `BASE_URL`, `VERSION` (git SHA, used as a
-cache-buster `?v=`). Templates receive `base_url`, `asset_url`, `version`, `current_path` and an
-HTML-entity-obfuscated `email` as Twig globals.
-
-## Commands (legacy)
-
-There is no local dev loop worth setting up for the old stack. Do not run `composer install` or
-`npm install` in `site/`: the dependencies are years out of date and the toolchain is being deleted.
-If a change to the live site is unavoidable before the migration lands, edit the Twig/LESS and let
-the `deploy-production.yml` workflow build and ship it.
+There are no package manifests in the repo. After adding or removing files in `static/`, check
+`git ls-files static` (not the disk) against what the pages and CSS reference.
 
 ## Conventions
 
